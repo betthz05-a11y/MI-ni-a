@@ -15,7 +15,6 @@ body {
     background: radial-gradient(circle at bottom, #1b2735, #090a0f);
 }
 
-/* CONTENEDOR */
 .container {
     position: relative;
     z-index: 2;
@@ -32,7 +31,7 @@ body {
     max-width: 650px;
     padding: 20px;
     opacity: 0;
-    transition: opacity 1s;
+    transition: opacity 0.5s;
 }
 
 /* BOTONES */
@@ -42,11 +41,33 @@ button {
     border: none;
     border-radius: 10px;
     cursor: pointer;
-    margin: 10px;
 }
 
 .start {
     background: #ff4d6d;
+}
+
+.botones {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* SI */
+.si {
+    background: #28a745;
+}
+
+/* NO (empieza normal) */
+.no {
+    background: #dc3545;
+    margin-left: 10px;
+}
+
+/* cuando se activa modo escape */
+.no.escape {
+    position: absolute;
 }
 
 /* FLECHAS */
@@ -62,22 +83,6 @@ button {
 
 .arrow {
     cursor: pointer;
-}
-
-/* FINAL */
-.botones {
-    margin-top: 20px;
-    position: relative;
-    height: 200px;
-}
-
-.si {
-    background: #28a745;
-}
-
-.no {
-    background: #dc3545;
-    position: absolute;
 }
 
 /* ESTRELLAS */
@@ -101,7 +106,7 @@ canvas {
         <button class="start" onclick="comenzar()">¿Lista para comenzar? 💖</button>
     </div>
 
-    <!-- PREGUNTA -->
+    <!-- TEXTO -->
     <div class="pregunta" id="texto"></div>
 
     <!-- NAVEGACIÓN -->
@@ -202,20 +207,26 @@ function anterior() {
 function mostrarFinal() {
     texto.innerHTML = "Después de todo esto… 💖<br>¿Me amas?";
     nav.style.display = "none";
-    final.style.display = "block";
+    final.style.display = "flex";
+}
+
+// ACTIVAR ESCAPE SOLO AL INTERACTUAR
+noBtn.addEventListener("mouseover", activarEscape);
+noBtn.addEventListener("click", activarEscape);
+
+function activarEscape() {
+    noBtn.classList.add("escape");
     moverNo();
 }
 
-// BOTÓN NO ESCAPA
+// MOVER BOTÓN
 function moverNo() {
     const x = Math.random() * (window.innerWidth - 100);
     const y = Math.random() * (window.innerHeight - 50);
+
     noBtn.style.left = x + "px";
     noBtn.style.top = y + "px";
 }
-
-noBtn.addEventListener("mouseover", moverNo);
-noBtn.addEventListener("click", moverNo);
 
 // RESPUESTA FINAL
 function respuestaSi() {
