@@ -15,6 +15,7 @@ body {
     background: radial-gradient(circle at bottom, #1b2735, #090a0f);
 }
 
+/* CONTENEDOR */
 .container {
     position: relative;
     z-index: 2;
@@ -25,6 +26,7 @@ body {
     align-items: center;
 }
 
+/* TEXTO */
 .pregunta {
     font-size: 24px;
     max-width: 650px;
@@ -33,18 +35,40 @@ body {
     transition: opacity 1s;
 }
 
-.botones {
-    margin-top: 20px;
-    position: relative;
-    height: 200px;
-}
-
+/* BOTONES */
 button {
     padding: 12px 25px;
     font-size: 18px;
     border: none;
     border-radius: 10px;
     cursor: pointer;
+    margin: 10px;
+}
+
+.start {
+    background: #ff4d6d;
+}
+
+/* FLECHAS */
+.nav {
+    position: absolute;
+    bottom: 30px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 40px;
+    font-size: 30px;
+}
+
+.arrow {
+    cursor: pointer;
+}
+
+/* FINAL */
+.botones {
+    margin-top: 20px;
+    position: relative;
+    height: 200px;
 }
 
 .si {
@@ -56,6 +80,7 @@ button {
     position: absolute;
 }
 
+/* ESTRELLAS */
 canvas {
     position: absolute;
     top: 0;
@@ -70,17 +95,32 @@ canvas {
 <canvas id="stars"></canvas>
 
 <div class="container">
+
+    <!-- INICIO -->
+    <div id="inicio">
+        <button class="start" onclick="comenzar()">¿Lista para comenzar? 💖</button>
+    </div>
+
+    <!-- PREGUNTA -->
     <div class="pregunta" id="texto"></div>
 
+    <!-- NAVEGACIÓN -->
+    <div class="nav" id="nav" style="display:none;">
+        <div class="arrow" onclick="anterior()">⬅️</div>
+        <div class="arrow" onclick="siguiente()">➡️</div>
+    </div>
+
+    <!-- FINAL -->
     <div class="botones" id="final" style="display:none;">
         <button class="si" onclick="respuestaSi()">Sí 💖</button>
         <button class="no" id="noBtn">No 😢</button>
     </div>
+
 </div>
 
 <script>
 
-// 📝 PREGUNTAS
+// PREGUNTAS
 const preguntas = [
 "¿Recuerdas el primer día que empezamos a hablar?",
 "¿Qué pensaste de mí la primera vez que hablamos?",
@@ -111,44 +151,65 @@ const preguntas = [
 
 let i = 0;
 const texto = document.getElementById("texto");
+const nav = document.getElementById("nav");
+const inicio = document.getElementById("inicio");
 const final = document.getElementById("final");
 const noBtn = document.getElementById("noBtn");
 
-// ⌨️ EFECTO ESCRITURA
+// INICIAR
+function comenzar() {
+    inicio.style.display = "none";
+    nav.style.display = "flex";
+    mostrarPregunta();
+}
+
+// EFECTO ESCRITURA
 function escribir(text, index = 0) {
     if (index < text.length) {
         texto.innerHTML += text.charAt(index);
-        setTimeout(() => escribir(text, index + 1), 30);
+        setTimeout(() => escribir(text, index + 1), 25);
     }
 }
 
-// ⏱️ MOSTRAR PREGUNTAS
+// MOSTRAR
 function mostrarPregunta() {
-    if (i < preguntas.length) {
-        texto.style.opacity = 0;
-        setTimeout(() => {
-            texto.innerHTML = "";
-            escribir(preguntas[i]);
-            texto.style.opacity = 1;
-            i++;
-        }, 500);
-
-        setTimeout(mostrarPregunta, 12000);
-    } else {
-        texto.innerHTML = "Después de todo esto… 💖<br>¿Me amas?";
+    texto.style.opacity = 0;
+    setTimeout(() => {
+        texto.innerHTML = "";
+        escribir(preguntas[i]);
         texto.style.opacity = 1;
-        final.style.display = "block";
-        moverNo();
+    }, 300);
+}
+
+// NAVEGACIÓN
+function siguiente() {
+    if (i < preguntas.length - 1) {
+        i++;
+        mostrarPregunta();
+    } else {
+        mostrarFinal();
     }
 }
 
-mostrarPregunta();
+function anterior() {
+    if (i > 0) {
+        i--;
+        mostrarPregunta();
+    }
+}
 
-// ❌ BOTÓN NO ESCAPA
+// FINAL
+function mostrarFinal() {
+    texto.innerHTML = "Después de todo esto… 💖<br>¿Me amas?";
+    nav.style.display = "none";
+    final.style.display = "block";
+    moverNo();
+}
+
+// BOTÓN NO ESCAPA
 function moverNo() {
     const x = Math.random() * (window.innerWidth - 100);
     const y = Math.random() * (window.innerHeight - 50);
-
     noBtn.style.left = x + "px";
     noBtn.style.top = y + "px";
 }
@@ -156,12 +217,12 @@ function moverNo() {
 noBtn.addEventListener("mouseover", moverNo);
 noBtn.addEventListener("click", moverNo);
 
-// 💖 FINAL
+// RESPUESTA FINAL
 function respuestaSi() {
     document.body.innerHTML = "<h1>Sabía que sí 😏💖<br>Te amo mucho mi estrellita ✨</h1>";
 }
 
-// ✨ ESTRELLAS + 🌠 FUGACES
+// ESTRELLAS + FUGACES
 const canvas = document.getElementById("stars");
 const ctx = canvas.getContext("2d");
 
@@ -172,12 +233,11 @@ function resize() {
 resize();
 window.addEventListener("resize", resize);
 
-let estrellas = [];
-let fugaces = [];
+let stars = [];
+let meteors = [];
 
-// estrellas normales
 for (let i = 0; i < 120; i++) {
-    estrellas.push({
+    stars.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         r: Math.random() * 1.5,
@@ -185,56 +245,44 @@ for (let i = 0; i < 120; i++) {
     });
 }
 
-// estrellas fugaces
-function crearFugaz() {
-    fugaces.push({
+function crearMeteor() {
+    meteors.push({
         x: Math.random() * canvas.width,
         y: 0,
         len: Math.random() * 80 + 50,
-        speed: Math.random() * 6 + 4,
-        angle: Math.PI / 4
+        speed: Math.random() * 6 + 4
     });
 }
 
-// animación
-function dibujar() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
 
-    // estrellas normales
-    ctx.fillStyle = "white";
-    estrellas.forEach(e => {
+    ctx.fillStyle="white";
+    stars.forEach(s=>{
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
         ctx.fill();
-
-        e.y += e.d;
-        if (e.y > canvas.height) e.y = 0;
+        s.y+=s.d;
+        if(s.y>canvas.height) s.y=0;
     });
 
-    // estrellas fugaces
-    fugaces.forEach((f, index) => {
+    meteors.forEach((m,i)=>{
         ctx.beginPath();
-        ctx.moveTo(f.x, f.y);
-        ctx.lineTo(f.x - f.len, f.y - f.len);
-        ctx.strokeStyle = "white";
-        ctx.lineWidth = 2;
+        ctx.moveTo(m.x,m.y);
+        ctx.lineTo(m.x-m.len,m.y-m.len);
+        ctx.strokeStyle="white";
+        ctx.lineWidth=2;
         ctx.stroke();
-
-        f.x += f.speed;
-        f.y += f.speed;
-
-        if (f.y > canvas.height) {
-            fugaces.splice(index, 1);
-        }
+        m.x+=m.speed;
+        m.y+=m.speed;
+        if(m.y>canvas.height) meteors.splice(i,1);
     });
 
-    requestAnimationFrame(dibujar);
+    requestAnimationFrame(draw);
 }
 
-// cada cierto tiempo aparece una fugaz
-setInterval(crearFugaz, 3000);
-
-dibujar();
+setInterval(crearMeteor,3000);
+draw();
 
 </script>
 
