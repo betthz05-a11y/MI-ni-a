@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti 💖</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    text-align: center;
+    background: radial-gradient(circle at bottom, #1b2735, #090a0f);
+}
+
+.container {
+    position: relative;
+    z-index: 2;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.pregunta {
+    font-size: 24px;
+    max-width: 650px;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 1s;
+}
+
+.botones {
+    margin-top: 20px;
+    position: relative;
+    height: 200px;
+}
+
+button {
+    padding: 12px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.si {
+    background: #28a745;
+}
+
+.no {
+    background: #dc3545;
+    position: absolute;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="container">
+    <div class="pregunta" id="texto"></div>
+
+    <div class="botones" id="final" style="display:none;">
+        <button class="si" onclick="respuestaSi()">Sí 💖</button>
+        <button class="no" id="noBtn">No 😢</button>
+    </div>
+</div>
+
+<script>
+
+// 📝 PREGUNTAS
+const preguntas = [
+"¿Recuerdas el primer día que empezamos a hablar?",
+"¿Qué pensaste de mí la primera vez que hablamos?",
+"¿Recuerdas el primer mensaje que te hizo sonreír?",
+"¿Cuándo fue la primera vez que te emocionaste por hablar conmigo?",
+"¿Recuerdas el momento en que empezaste a sentir algo por mí?",
+"¿Cuál ha sido tu momento favorito conmigo?",
+"¿Recuerdas ese dia que ibamos riéndonos a más no poder cuando ibamos de camino a tu casa?",
+"¿Cual fue la forma que te imaginas en la cual yo caí enamorado ante ti amor?",
+"¿Qué fue lo primero que te gustó de mí?",
+"¿Recuerdas ese primer beso?",
+"¿Cual crees que llamarías ese momento donde marque mayor territorio?",
+"¿Alguna vez te hice sentir nerviosa?",
+"¿Qué momento conmigo te hizo pensar “wow”?",
+"¿Cuál ha sido nuestra conversación más random?",
+"¿Te acuerdas cuando fuimos a comer con tus papás y yo me sentía full nervioso?",
+"¿Recuerdas mi cara en ese momento cuando estaba hablando con tu papá, que pensaste?",
+"¿Alguna vez te reíste sola recordando algo nuestro?",
+"¿Te gusto?",
+"¿Qué momento conmigo no cambiarías por nada?",
+"¿Qué recuerdas cuando piensas en mí?",
+"¿Cuál ha sido el momento en que más me has extrañado?",
+"¿Qué sentiste esa vez que te abracé y mire de una forma muy especial, que hasta tu me dijiste que mis ojitos brillaron?",
+"¿Esa vez que te sentías full mal y llegue yo con flores, que te hizo sentir?",
+"¿Recuerdas esa tarde donde estacionaste el carro de una forma espectacular mejor que la mía?",
+"¿Que es lo que más te gusta de mi y porque (físicamente y emocionalmente)?"
+];
+
+let i = 0;
+const texto = document.getElementById("texto");
+const final = document.getElementById("final");
+const noBtn = document.getElementById("noBtn");
+
+// ⌨️ EFECTO ESCRITURA
+function escribir(text, index = 0) {
+    if (index < text.length) {
+        texto.innerHTML += text.charAt(index);
+        setTimeout(() => escribir(text, index + 1), 30);
+    }
+}
+
+// ⏱️ MOSTRAR PREGUNTAS
+function mostrarPregunta() {
+    if (i < preguntas.length) {
+        texto.style.opacity = 0;
+        setTimeout(() => {
+            texto.innerHTML = "";
+            escribir(preguntas[i]);
+            texto.style.opacity = 1;
+            i++;
+        }, 500);
+
+        setTimeout(mostrarPregunta, 12000);
+    } else {
+        texto.innerHTML = "Después de todo esto… 💖<br>¿Me amas?";
+        texto.style.opacity = 1;
+        final.style.display = "block";
+        moverNo();
+    }
+}
+
+mostrarPregunta();
+
+// ❌ BOTÓN NO ESCAPA
+function moverNo() {
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 50);
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+noBtn.addEventListener("mouseover", moverNo);
+noBtn.addEventListener("click", moverNo);
+
+// 💖 FINAL
+function respuestaSi() {
+    document.body.innerHTML = "<h1>Sabía que sí 😏💖<br>Te amo mucho mi estrellita ✨</h1>";
+}
+
+// ✨ ESTRELLAS + 🌠 FUGACES
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let estrellas = [];
+let fugaces = [];
+
+// estrellas normales
+for (let i = 0; i < 120; i++) {
+    estrellas.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5,
+        d: Math.random() * 0.5
+    });
+}
+
+// estrellas fugaces
+function crearFugaz() {
+    fugaces.push({
+        x: Math.random() * canvas.width,
+        y: 0,
+        len: Math.random() * 80 + 50,
+        speed: Math.random() * 6 + 4,
+        angle: Math.PI / 4
+    });
+}
+
+// animación
+function dibujar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // estrellas normales
+    ctx.fillStyle = "white";
+    estrellas.forEach(e => {
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        e.y += e.d;
+        if (e.y > canvas.height) e.y = 0;
+    });
+
+    // estrellas fugaces
+    fugaces.forEach((f, index) => {
+        ctx.beginPath();
+        ctx.moveTo(f.x, f.y);
+        ctx.lineTo(f.x - f.len, f.y - f.len);
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        f.x += f.speed;
+        f.y += f.speed;
+
+        if (f.y > canvas.height) {
+            fugaces.splice(index, 1);
+        }
+    });
+
+    requestAnimationFrame(dibujar);
+}
+
+// cada cierto tiempo aparece una fugaz
+setInterval(crearFugaz, 3000);
+
+dibujar();
+
+</script>
+
+</body>
+</html>
